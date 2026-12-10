@@ -46,6 +46,9 @@ namespace dxvk {
     /// Limit frame rate
     int32_t maxFrameRate;
 
+    /// Scale of software-drawn cursors (patched)
+    float cursorScale;
+
     /// Set the max shader model the device can support in the caps.
     uint32_t shaderModel;
 

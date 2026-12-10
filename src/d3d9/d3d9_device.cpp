@@ -4114,11 +4114,21 @@ namespace dxvk {
     if (m_cursor.IsSoftwareCursor()) {
       D3D9_SOFTWARE_CURSOR* pSoftwareCursor = m_cursor.GetSoftwareCursor();
 
-      UINT cursorWidth  = pSoftwareCursor->DrawCursor ? pSoftwareCursor->Width : 0;
-      UINT cursorHeight = pSoftwareCursor->DrawCursor ? pSoftwareCursor->Height : 0;
+      // Patched: games assume a hardware cursor in windowed mode and never call
+      // SetCursorPosition, so follow the OS cursor position ourselves.
+      POINT cursorPos = { };
+      if (m_window && ::GetCursorPos(&cursorPos) && ::ScreenToClient(m_window, &cursorPos)) {
+        pSoftwareCursor->X = cursorPos.x;
+        pSoftwareCursor->Y = cursorPos.y;
+      }
 
-      m_implicitSwapchain->SetCursorPosition(pSoftwareCursor->X - pSoftwareCursor->XHotSpot,
-                                             pSoftwareCursor->Y - pSoftwareCursor->YHotSpot,
+      const float cursorScale = m_d3d9Options.cursorScale;
+
+      UINT cursorWidth  = pSoftwareCursor->DrawCursor ? UINT(pSoftwareCursor->Width  * cursorScale) : 0;
+      UINT cursorHeight = pSoftwareCursor->DrawCursor ? UINT(pSoftwareCursor->Height * cursorScale) : 0;
+
+      m_implicitSwapchain->SetCursorPosition(pSoftwareCursor->X - int32_t(pSoftwareCursor->XHotSpot * cursorScale),
+                                             pSoftwareCursor->Y - int32_t(pSoftwareCursor->YHotSpot * cursorScale),
                                              cursorWidth, cursorHeight);
 
       // Once a hardware cursor has been set or the device has been reset,
