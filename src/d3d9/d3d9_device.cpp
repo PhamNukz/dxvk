@@ -369,12 +369,10 @@ namespace dxvk {
      || inputHeight > params.BackBufferHeight)
       return D3DERR_INVALIDCALL;
 
-    // Always use a hardware cursor when windowed.
-    bool hwCursor  = params.Windowed;
-
-    // Always use a hardware cursor w/h <= 32 px
-    hwCursor |= inputWidth  <= HardwareCursorWidth
-             || inputHeight <= HardwareCursorHeight;
+    // Patched: only use a hardware cursor if it fits in 32x32, otherwise
+    // draw it as a software cursor (windowed mode used to crop it to 32x32).
+    bool hwCursor = inputWidth  <= HardwareCursorWidth
+                 && inputHeight <= HardwareCursorHeight;
 
     D3DLOCKED_BOX lockedBox;
     HRESULT hr = LockImage(cursorTex, 0, 0, &lockedBox, nullptr, D3DLOCK_READONLY);
